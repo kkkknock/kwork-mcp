@@ -1,0 +1,5 @@
+# The autopilot is a local CLI: printing to stdout is its job, so T201 (print) is allowed here.
+extend = "../pyproject.toml"
+
+[lint]
+ignore = ["RUF001", "RUF002", "E501", "T201"]
