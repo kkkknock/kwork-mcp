@@ -204,7 +204,10 @@ def _strict_paging(
     if pages is None:
         pages = computed_pages
     elif computed_pages is not None and pages != computed_pages:
-        raise ContractDriftError(f"{route}:paging_pages_inconsistent")
+        # Kwork returns paging.pages=1 for an empty first page (total=0),
+        # while ceil(0/limit) is 0. Accept that empty-page shape.
+        if not (total == 0 and pages == 1):
+            raise ContractDriftError(f"{route}:paging_pages_inconsistent")
     if pages is None:
         raise ContractDriftError(f"{route}:paging_incomplete")
     if latest_requested and pages > 0 and page_value != pages:

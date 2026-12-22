@@ -23,6 +23,7 @@ from kwork_mcp.gateway.parsing import (
     _optional_scalar,
     _positive_int,
     _response,
+    _strict_paging,
 )
 from kwork_mcp.models import (
     ConnectsData,
@@ -1653,3 +1654,17 @@ async def test_reconciliation_negative_and_ambiguous_branches(
             stored_record(WriteAction.SET_KWORK_STATE),
         )
     )[0] is True
+
+def test_strict_paging_accepts_kwork_empty_first_page() -> None:
+    data = {
+        "success": True,
+        "response": [],
+        "paging": {"page": 1, "total": 0, "limit": 30, "pages": 1},
+    }
+    page, limit, total, pages = _strict_paging(
+        data,
+        "offers",
+        requested_page=1,
+        item_count=0,
+    )
+    assert (page, limit, total, pages) == (1, 30, 0, 1)
