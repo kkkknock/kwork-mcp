@@ -647,6 +647,22 @@ class ReadOperations(GatewayBase):
         if not isinstance(raw_response, list):
             raise ContractDriftError("dialogs:response_not_array")
         items: list[DialogRecord] = []
+        if not raw_response and not isinstance(data.get("paging"), dict):
+            # Kwork omits paging entirely when the inbox has no dialogs.
+            return ItemCollection[DialogRecord](
+                items=[],
+                page=PageInfo(
+                    page=page,
+                    page_size=None,
+                    total_items=0,
+                    total_pages=0,
+                    has_more=False,
+                ),
+                raw_metadata=_page_metadata(
+                    data,
+                    secrets_to_redact=self._redaction_secrets,
+                ),
+            )
         for value in raw_response:
             raw = _as_json_dict(
                 value,
